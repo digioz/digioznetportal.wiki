@@ -7,7 +7,7 @@ A reusable email provider library supporting multiple email service providers.
 - ✅ **SMTP** - Fully functional
 - ✅ **SendGrid** - Fully functional
 - ✅ **Mailgun** - Fully functional
-- ⚠️ **Azure Email** - Stub (ready for implementation)
+- ✅ **Azure Communication Services Email** - Fully functional
 
 ## Installation
 
@@ -70,6 +70,21 @@ Store these values in your Config table:
 | `Email:Mailgun:EnableDkim` | `true` | Enable DKIM signatures |
 
 **Note**: For EU region, use `https://api.eu.mailgun.net/v3` as the ApiBaseUrl.
+
+### Azure Communication Services Email Configuration
+
+Store these values in your Config table:
+
+| ConfigKey | ConfigValue | Description |
+|-----------|-------------|-------------|
+| `Email:ProviderType` | `AzureEmail` or `Azure` | Provider to use |
+| `Email:FromEmail` | `noreply@yoursite.com` | Default from email (must be verified in Azure) |
+| `Email:FromName` | `Your Site Name` | Default from name |
+| `Email:IsEnabled` | `true` | Enable/disable emails |
+| `Email:Azure:ConnectionString` | `endpoint=https://...;accesskey=...` | Azure Communication Services connection string |
+| `Email:Azure:EnableTracking` | `true` | Enable user engagement tracking |
+
+**Note**: The from email address must be a verified domain in your Azure Communication Services Email resource.
 
 ### Send Email Example
 
@@ -174,6 +189,15 @@ public class EmailNotificationService
                 ApiBaseUrl = _configService.GetValue("Email:Mailgun:ApiBaseUrl", "https://api.mailgun.net/v3"),
                 EnableTracking = bool.Parse(_configService.GetValue("Email:Mailgun:EnableTracking", "true")),
                 EnableDkim = bool.Parse(_configService.GetValue("Email:Mailgun:EnableDkim", "true"))
+            };
+        }
+        else if (providerType.Equals("AzureEmail", StringComparison.OrdinalIgnoreCase) || 
+                 providerType.Equals("Azure", StringComparison.OrdinalIgnoreCase))
+        {
+            config.AzureEmailSettings = new AzureEmailSettings
+            {
+                ConnectionString = _configService.GetValue("Email:Azure:ConnectionString", ""),
+                EnableTracking = bool.Parse(_configService.GetValue("Email:Azure:EnableTracking", "true"))
             };
         }
         else if (providerType.Equals("SMTP", StringComparison.OrdinalIgnoreCase))
@@ -326,6 +350,19 @@ var message = new EmailMessage
 - ✅ Priority levels
 - ✅ US and EU region support
 
+### Azure Communication Services Email Features
+
+- ✅ Multiple recipients (To, CC, BCC)
+- ✅ HTML and plain text content
+- ✅ File attachments
+- ✅ Custom headers
+- ✅ User engagement tracking
+- ✅ Reply-To address
+- ✅ Priority levels (via custom headers)
+- ✅ Inline images (via ContentId)
+- ✅ Long-running operations with status tracking
+- ✅ Enterprise-grade reliability and scale
+
 ## Testing
 
 ### SendGrid Sandbox Mode
@@ -345,6 +382,14 @@ Mailgun provides a sandbox domain for testing. Use your sandbox domain in the co
 ```csharp
 config.MailgunSettings.Domain = "sandbox1234567890abcdef.mailgun.org";
 ```
+
+### Azure Communication Services Testing
+
+Azure provides email sending from verified domains. For testing:
+
+1. Set up an Azure Communication Services Email resource
+2. Verify your domain or use a free Azure subdomain
+3. Use the connection string from your resource
 
 ## Error Handling
 
@@ -416,8 +461,23 @@ if (!isValid)
 - `Microsoft.Extensions.Logging.Abstractions` (9.0.0)
 - `Microsoft.Extensions.DependencyInjection.Abstractions` (9.0.0)
 - `SendGrid` (9.29.3)
+- `Azure.Communication.Email` (1.1.0)
 
-**Note**: Mailgun and SMTP use built-in .NET libraries (HttpClient and System.Net.Mail), so no additional packages are required.
+**Note**: SMTP and Mailgun use built-in .NET libraries (System.Net.Mail and HttpClient), so no additional packages are required.
+
+## Provider Comparison
+
+| Feature | SMTP | SendGrid | Mailgun | Azure Email |
+|---------|------|----------|---------|-------------|
+| **Setup Complexity** | Easy | Medium | Medium | Medium |
+| **Cost** | Free (self-hosted) | Paid | Paid | Paid |
+| **Tracking** | No | Yes | Yes | Yes |
+| **Templates** | No | Yes | No | No |
+| **Max Tags** | N/A | Unlimited | 3 | N/A |
+| **Attachments** | ✅ | ✅ | ✅ | ✅ |
+| **Priority** | ✅ | ✅ | ✅ | ✅ (via headers) |
+| **Sandbox Mode** | N/A | ✅ | ✅ (via sandbox domain) | N/A |
+| **Best For** | Self-hosted, simple | Marketing emails | Transactional emails | Enterprise Azure users |
 
 ## Switching Between Providers
 
@@ -432,16 +492,40 @@ _configService.SetValue("Email:ProviderType", "SendGrid");
 
 // Switch to Mailgun
 _configService.SetValue("Email:ProviderType", "Mailgun");
+
+// Switch to Azure Email
+_configService.SetValue("Email:ProviderType", "AzureEmail");
+// or
+_configService.SetValue("Email:ProviderType", "Azure");
 ```
 
 All provider-specific settings are loaded dynamically based on the selected provider.
 
-## Future Provider Implementation
+## Azure Communication Services Setup
 
-To implement Azure Email provider:
+To use Azure Communication Services Email:
 
-1. Install `Azure.Communication.Email` NuGet package
-2. Update the stub provider implementation in `AzureEmailProvider.cs`
-3. Follow the pattern used in SMTP, SendGrid, and Mailgun providers
+1. **Create an Azure Communication Services resource** in the Azure Portal
+2. **Set up Email Communication Service** and link it to your Communication Services resource
+3. **Verify a custom domain** or use the free Azure subdomain
+4. **Get the connection string** from your resource's Keys section
+5. **Configure the from address** to match your verified domain
 
-See the TODO comments in the stub provider file for guidance.
+Example connection string format:
+```
+endpoint=https://your-resource.communication.azure.com/;accesskey=your-access-key
+```
+
+## Best Practices
+
+1. **Use Retry Logic**: Always use `SendEmailWithRetryAsync` for production code
+2. **Validate Configuration**: Call `ValidateConfigurationAsync` during application startup
+3. **Log Results**: Always log email send results for troubleshooting
+4. **Store Sensitive Data Securely**: Keep API keys and passwords in secure configuration (Azure Key Vault, etc.)
+5. **Test Thoroughly**: Use sandbox modes when available before production deployment
+6. **Monitor Limits**: Be aware of rate limits and quotas for each provider
+7. **Handle Failures Gracefully**: Always check `EmailResult.IsSuccess` and handle failures
+
+## License
+
+This library is part of the DigiOz Portal project.
