@@ -395,6 +395,7 @@ Console.WriteLine($"Email configuration valid: {isValid}");
 | Issue | Solution |
 |-------|----------|
 | Email not received | Check spam folder, verify email address is correct |
+| **Gmail rejects with "Messages missing a valid Message-ID header"** | **Fixed in latest version - SMTP provider now generates RFC 5322 compliant Message-ID** |
 | SMTP authentication failed | Verify SMTP username/password, check if encrypted correctly |
 | SendGrid API error | Verify API key is decrypted correctly, check SendGrid dashboard |
 | Mailgun domain error | Verify domain is set up in Mailgun |
