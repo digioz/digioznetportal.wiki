@@ -6,7 +6,7 @@ A reusable email provider library supporting multiple email service providers.
 
 - ✅ **SMTP** - Fully functional
 - ✅ **SendGrid** - Fully functional
-- ⚠️ **Mailgun** - Stub (ready for implementation)
+- ✅ **Mailgun** - Fully functional
 - ⚠️ **Azure Email** - Stub (ready for implementation)
 
 ## Installation
@@ -19,6 +19,23 @@ services.AddEmailProviders();
 ```
 
 ## Usage Examples
+
+### SMTP Configuration
+
+Store these values in your Config table:
+
+| ConfigKey | ConfigValue | Description |
+|-----------|-------------|-------------|
+| `Email:ProviderType` | `SMTP` | Provider to use |
+| `Email:FromEmail` | `noreply@yoursite.com` | Default from email |
+| `Email:FromName` | `Your Site Name` | Default from name |
+| `Email:IsEnabled` | `true` | Enable/disable emails |
+| `Email:Smtp:Host` | `smtp.gmail.com` | SMTP server host |
+| `Email:Smtp:Port` | `587` | SMTP server port |
+| `Email:Smtp:Username` | `your-email@gmail.com` | SMTP username |
+| `Email:Smtp:Password` | `your-password` | SMTP password |
+| `Email:Smtp:EnableSsl` | `true` | Enable SSL/TLS |
+| `Email:Smtp:UseDefaultCredentials` | `false` | Use default credentials |
 
 ### SendGrid Configuration
 
@@ -35,6 +52,24 @@ Store these values in your Config table:
 | `Email:SendGrid:EnableClickTracking` | `true` | Track email clicks |
 | `Email:SendGrid:EnableOpenTracking` | `true` | Track email opens |
 | `Email:SendGrid:TemplateId` | `d-xxxxx` | Optional: Template ID |
+
+### Mailgun Configuration
+
+Store these values in your Config table:
+
+| ConfigKey | ConfigValue | Description |
+|-----------|-------------|-------------|
+| `Email:ProviderType` | `Mailgun` | Provider to use |
+| `Email:FromEmail` | `noreply@yoursite.com` | Default from email |
+| `Email:FromName` | `Your Site Name` | Default from name |
+| `Email:IsEnabled` | `true` | Enable/disable emails |
+| `Email:Mailgun:ApiKey` | `key-xxxxx` | Mailgun API key |
+| `Email:Mailgun:Domain` | `mg.yoursite.com` | Mailgun domain |
+| `Email:Mailgun:ApiBaseUrl` | `https://api.mailgun.net/v3` | API base URL (US) |
+| `Email:Mailgun:EnableTracking` | `true` | Enable tracking |
+| `Email:Mailgun:EnableDkim` | `true` | Enable DKIM signatures |
+
+**Note**: For EU region, use `https://api.eu.mailgun.net/v3` as the ApiBaseUrl.
 
 ### Send Email Example
 
@@ -128,6 +163,17 @@ public class EmailNotificationService
                 EnableOpenTracking = bool.Parse(_configService.GetValue("Email:SendGrid:EnableOpenTracking", "true")),
                 SandboxMode = bool.Parse(_configService.GetValue("Email:SendGrid:SandboxMode", "false")),
                 TemplateId = _configService.GetValue("Email:SendGrid:TemplateId", null)
+            };
+        }
+        else if (providerType.Equals("Mailgun", StringComparison.OrdinalIgnoreCase))
+        {
+            config.MailgunSettings = new MailgunSettings
+            {
+                ApiKey = _configService.GetValue("Email:Mailgun:ApiKey", ""),
+                Domain = _configService.GetValue("Email:Mailgun:Domain", ""),
+                ApiBaseUrl = _configService.GetValue("Email:Mailgun:ApiBaseUrl", "https://api.mailgun.net/v3"),
+                EnableTracking = bool.Parse(_configService.GetValue("Email:Mailgun:EnableTracking", "true")),
+                EnableDkim = bool.Parse(_configService.GetValue("Email:Mailgun:EnableDkim", "true"))
             };
         }
         else if (providerType.Equals("SMTP", StringComparison.OrdinalIgnoreCase))
@@ -237,9 +283,21 @@ var message = new EmailMessage
 };
 ```
 
-## SendGrid Features
+## Provider-Specific Features
 
-The SendGrid provider supports:
+### SMTP Features
+
+- ✅ Multiple recipients (To, CC, BCC)
+- ✅ HTML and plain text content
+- ✅ File attachments
+- ✅ Custom headers
+- ✅ Reply-To address
+- ✅ Priority levels
+- ✅ SSL/TLS encryption
+- ✅ Alternative views for multipart emails
+- ✅ Inline images (via ContentId)
+
+### SendGrid Features
 
 - ✅ Multiple recipients (To, CC, BCC)
 - ✅ HTML and plain text content
@@ -254,9 +312,23 @@ The SendGrid provider supports:
 - ✅ Priority levels
 - ✅ Inline images (via ContentId)
 
+### Mailgun Features
+
+- ✅ Multiple recipients (To, CC, BCC)
+- ✅ HTML and plain text content
+- ✅ File attachments
+- ✅ Custom headers (via h: prefix)
+- ✅ Tags for tracking (max 3 tags)
+- ✅ Click tracking
+- ✅ Open tracking
+- ✅ DKIM signatures
+- ✅ Reply-To address
+- ✅ Priority levels
+- ✅ US and EU region support
+
 ## Testing
 
-### Sandbox Mode
+### SendGrid Sandbox Mode
 
 Enable sandbox mode to test without actually sending emails:
 
@@ -265,6 +337,14 @@ config.SendGridSettings.SandboxMode = true;
 ```
 
 This will validate the email format and API call but won't deliver the email.
+
+### Mailgun Testing
+
+Mailgun provides a sandbox domain for testing. Use your sandbox domain in the configuration:
+
+```csharp
+config.MailgunSettings.Domain = "sandbox1234567890abcdef.mailgun.org";
+```
 
 ## Error Handling
 
@@ -324,11 +404,11 @@ if (!isValid)
     │ IEmailProvider│
     └──────┬───────┘
            │
-    ┌──────┴───────────────┬──────────┐
-    ▼                      ▼          ▼
-┌────────┐          ┌──────────┐  ┌─────────┐
-│ SMTP   │          │SendGrid  │  │Mailgun  │
-└────────┘          └──────────┘  └─────────┘
+    ┌──────┴───────────────┬──────────┬──────────┐
+    ▼                      ▼          ▼          ▼
+┌────────┐          ┌──────────┐  ┌─────────┐  ┌──────┐
+│ SMTP   │          │SendGrid  │  │Mailgun  │  │Azure │
+└────────┘          └──────────┘  └─────────┘  └──────┘
 ```
 
 ## NuGet Dependencies
@@ -337,12 +417,31 @@ if (!isValid)
 - `Microsoft.Extensions.DependencyInjection.Abstractions` (9.0.0)
 - `SendGrid` (9.29.3)
 
+**Note**: Mailgun and SMTP use built-in .NET libraries (HttpClient and System.Net.Mail), so no additional packages are required.
+
+## Switching Between Providers
+
+Simply change the `Email:ProviderType` configuration value to switch providers:
+
+```csharp
+// Switch to SMTP
+_configService.SetValue("Email:ProviderType", "SMTP");
+
+// Switch to SendGrid
+_configService.SetValue("Email:ProviderType", "SendGrid");
+
+// Switch to Mailgun
+_configService.SetValue("Email:ProviderType", "Mailgun");
+```
+
+All provider-specific settings are loaded dynamically based on the selected provider.
+
 ## Future Provider Implementation
 
-To implement Mailgun or Azure Email providers:
+To implement Azure Email provider:
 
-1. Install the required NuGet package
-2. Update the stub provider implementation
-3. Follow the pattern used in SMTP and SendGrid providers
+1. Install `Azure.Communication.Email` NuGet package
+2. Update the stub provider implementation in `AzureEmailProvider.cs`
+3. Follow the pattern used in SMTP, SendGrid, and Mailgun providers
 
-See the TODO comments in the stub provider files for guidance.
+See the TODO comments in the stub provider file for guidance.
