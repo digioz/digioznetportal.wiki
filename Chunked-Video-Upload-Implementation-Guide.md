@@ -1,208 +1,63 @@
 # Chunked Video Upload Implementation Guide
 
 ## Overview
-This document provides instructions for completing the chunked video upload implementation for the remaining admin pages. The system breaks large video files into 20MB chunks to work within Cloudflare's 100MB upload limit.
+This document provides instructions for the chunked video upload implementation. The system breaks large video files into 20MB chunks to work within Cloudflare's 100MB upload limit.
 
-## Already Completed
+## ✅ Implementation Complete!
+
+All pages have been updated with chunked upload functionality:
+
 ✅ Configuration added to appsettings.json
 ✅ JavaScript libraries created (chunked-upload.js, video-upload-helper.js)
 ✅ API endpoints created (ChunkedUpload, ChunkedUploadAssemble, ChunkedUploadCleanup)
 ✅ /Videos/Add page updated
 ✅ /Videos/Edit page updated
+✅ /Admin/Video/VideoAdd page updated
+✅ /Admin/Video/VideoEdit page updated
 
-## Remaining Pages to Update
+## Implementation Summary
 
-### 1. /Admin/Video/VideoAdd.cshtml
+### Pages Updated
 
-**File: digioz.Portal.Web\Areas\Admin\Pages\Video\VideoAdd.cshtml**
+All four video upload/edit pages now support chunked uploads:
 
-Add these changes:
+1. **`/Videos/Add`** (digioz.Portal.Web\Pages\Videos\Add.cshtml)
+   - Added form ID: `video-upload-form`
+   - Added video input ID: `VideoFile`
+   - Added submit button ID: `submit-button`
+   - Included chunked upload scripts
 
-1. Add `id="video-add-form"` to the form tag
-2. Add `id="VideoFileInput"` to the video file input
-3. Add `id="ThumbnailFileInput"` to the thumbnail file input
-4. Add `id="submit-btn"` to the submit button
-5. Add this section at the end before `</div>`:
+2. **`/Videos/Edit`** (digioz.Portal.Web\Pages\Videos\Edit.cshtml)
+   - Added form ID: `video-edit-form`
+   - Added video input ID: `VideoFile`
+   - Added submit button ID: `submit-button`
+   - Included chunked upload scripts
 
-```razor
-@section Scripts {
-    <script src="~/js/chunked-upload.js"></script>
-    <script src="~/js/video-upload-helper.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const chunkSizeInMB = @Model.ChunkSizeInMB;
-            
-            new VideoUploadHelper({
-                formId: 'video-add-form',
-                videoInputId: 'VideoFileInput',
-                thumbnailInputId: 'ThumbnailFileInput',
-                submitButtonId: 'submit-btn',
-                chunkSizeInMB: chunkSizeInMB
-            });
-        });
-    </script>
-}
-```
+3. **`/Admin/Video/VideoAdd`** (digioz.Portal.Web\Areas\Admin\Pages\Video\VideoAdd.cshtml)
+   - Added form ID: `video-add-form`
+   - Added video input ID: `VideoFileInput`
+   - Added thumbnail input ID: `ThumbnailFileInput`
+   - Added submit button ID: `submit-btn`
+   - Included chunked upload scripts
 
-**File: digioz.Portal.Web\Areas\Admin\Pages\Video\VideoAdd.cshtml.cs**
+4. **`/Admin/Video/VideoEdit`** (digioz.Portal.Web\Areas\Admin\Pages\Video\VideoEdit.cshtml)
+   - Added form ID: `video-edit-form`
+   - Added video input ID: `VideoFileInput`
+   - Added thumbnail input ID: `ThumbnailFileInput`
+   - Added submit button ID: `submit-btn`
+   - Included chunked upload scripts
 
-Add these changes:
+### Page Models Updated
 
-1. Add IConfiguration to constructor:
-```csharp
-private readonly IConfiguration _configuration;
-
-public VideoAddModel(IVideoService videoService, IVideoAlbumService albumService, IUserHelper userHelper, IWebHostEnvironment env, IConfiguration configuration)
-{
-    // ... existing assignments ...
-    _configuration = configuration;
-}
-```
-
-2. Add properties:
-```csharp
-[BindProperty] public string? AssembledVideoPath { get; set; }
-public int ChunkSizeInMB { get; private set; }
-```
-
-3. In OnGet method, add:
-```csharp
-ChunkSizeInMB = _configuration.GetValue<int>("ChunkedUpload:ChunkSizeInMB", 20);
-```
-
-4. In OnPostAsync, after video validation, replace the video save logic with:
-
-```csharp
-// Save video
-string videoPath;
-if (!string.IsNullOrEmpty(AssembledVideoPath))
-{
-    // Move assembled video from chunks
-    var assembledPath = Path.Combine(webroot, "img", AssembledVideoPath.Replace("/", Path.DirectorySeparatorChar.ToString()));
-    if (System.IO.File.Exists(assembledPath))
-    {
-        System.IO.File.Move(assembledPath, fullPath);
-        
-        // Cleanup upload directory
-        var uploadDir = Path.GetDirectoryName(assembledPath);
-        if (Directory.Exists(uploadDir))
-        {
-            try { Directory.Delete(uploadDir, true); } catch { }
-        }
-    }
-}
-else
-{
-    // Standard upload
-    using (var fs = System.IO.File.Create(fullPath))
-    {
-        await VideoFile.CopyToAsync(fs);
-    }
-}
-```
-
-### 2. /Admin/Video/VideoEdit.cshtml
-
-**File: digioz.Portal.Web\Areas\Admin\Pages\Video\VideoEdit.cshtml**
-
-Add these changes:
-
-1. Add `id="video-edit-form"` to the form tag
-2. Add `id="VideoFileInput"` to the NewVideo file input (asp-for="NewVideo")
-3. Add `id="ThumbnailFileInput"` to the NewThumbnail file input (asp-for="NewThumbnail")
-4. Add `id="submit-btn"` to the submit button
-5. Add scripts section at the end:
-
-```razor
-@section Scripts {
-    <script src="~/js/chunked-upload.js"></script>
-    <script src="~/js/video-upload-helper.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const chunkSizeInMB = @Model.ChunkSizeInMB;
-            
-            new VideoUploadHelper({
-                formId: 'video-edit-form',
-                videoInputId: 'VideoFileInput',
-                thumbnailInputId: 'ThumbnailFileInput',
-                submitButtonId: 'submit-btn',
-                chunkSizeInMB: chunkSizeInMB
-            });
-        });
-    </script>
-}
-```
-
-**File: digioz.Portal.Web\Areas\Admin\Pages\Video\VideoEdit.cshtml.cs**
-
-Add these changes:
-
-1. Add IConfiguration to constructor:
-```csharp
-private readonly IConfiguration _configuration;
-
-public VideoEditModel(IVideoService videoService, IVideoAlbumService albumService, IUserHelper userHelper, IWebHostEnvironment env, IConfiguration configuration)
-{
-    // ... existing assignments ...
-    _configuration = configuration;
-}
-```
-
-2. Add properties:
-```csharp
-[BindProperty] public string? AssembledVideoPath { get; set; }
-public int ChunkSizeInMB { get; private set; }
-```
-
-3. In OnGet method, add:
-```csharp
-ChunkSizeInMB = _configuration.GetValue<int>("ChunkedUpload:ChunkSizeInMB", 20);
-```
-
-4. In OnPostAsync, find the video replacement section and update it:
-
-```csharp
-if (NewVideo != null && NewVideo.Length > 0)
-{
-    // ... existing validation code ...
-    
-    // Save new video - standard upload
-    using (var fs = System.IO.File.Create(fullPath))
-    {
-        await NewVideo.CopyToAsync(fs);
-    }
-    existing.Filename = newVid;
-}
-else if (!string.IsNullOrEmpty(AssembledVideoPath))
-{
-    // Video was uploaded via chunked upload
-    var assembledPath = Path.Combine(webroot, "img", AssembledVideoPath.Replace("/", Path.DirectorySeparatorChar.ToString()));
-    
-    if (System.IO.File.Exists(assembledPath))
-    {
-        var ext = Path.GetExtension(assembledPath);
-        var newVid = Guid.NewGuid().ToString("N") + ext;
-        var fullPath = Path.Combine(fullDir, newVid);
-        
-        TryDeleteFileIfExists(Path.Combine(fullDir, existing.Filename ?? string.Empty));
-        
-        System.IO.File.Move(assembledPath, fullPath);
-        
-        // Cleanup upload directory
-        var uploadDir = Path.GetDirectoryName(assembledPath);
-        if (Directory.Exists(uploadDir))
-        {
-            try { Directory.Delete(uploadDir, true); } catch { }
-        }
-        
-        existing.Filename = newVid;
-    }
-}
-```
+All four page models (*.cshtml.cs files) now include:
+- `IConfiguration` dependency injection
+- `AssembledVideoPath` property for chunked uploads
+- `ChunkSizeInMB` property from configuration
+- Logic to handle both standard and chunked uploads
 
 ## Configuration
 
-The chunk size is configured in **appsettings.json**:
+The chunk size is configured in **appsettings.json** and **appsettings.Production.json**:
 
 ```json
 "ChunkedUpload": {
@@ -218,58 +73,128 @@ The chunk size is configured in **appsettings.json**:
 
 ## How It Works
 
-1. **Client-Side**: 
-   - `VideoUploadHelper` intercepts form submission
-   - If video file > 50MB, it uses `ChunkedFileUploader`
-   - File is split into chunks and uploaded sequentially
-   - Progress is displayed to user
-   - After all chunks upload, assembly is requested
+### Client-Side Process
+1. `VideoUploadHelper` intercepts form submission
+2. If video file > 50MB, it uses `ChunkedFileUploader`
+3. File is split into 20MB chunks
+4. Each chunk uploaded sequentially to `/API/ChunkedUpload`
+5. Progress bar updates as chunks upload
+6. After all chunks: `/API/ChunkedUploadAssemble` combines them
+7. Form submitted with `AssembledVideoPath`
 
-2. **Server-Side**:
-   - `/API/ChunkedUpload` receives each chunk and saves to `/wwwroot/img/uploads/{uploadId}/chunk_{index}`
-   - `/API/ChunkedUploadAssemble` combines all chunks into final file
-   - Page model receives `AssembledVideoPath` and moves file to final location
-   - Upload directory is cleaned up
+### Server-Side Process
+1. `/API/ChunkedUpload` receives each chunk
+2. Chunks saved to `/wwwroot/img/uploads/{uploadId}/chunk_{index}`
+3. `/API/ChunkedUploadAssemble` combines all chunks into final file
+4. Page model receives `AssembledVideoPath`
+5. Video moved to `/wwwroot/img/Videos/Full/`
+6. Upload directory cleaned up automatically
 
-3. **Fallback**:
-   - Files under 50MB use standard form upload
-   - No JavaScript required for basic functionality
+### Fallback Behavior
+- Files < 50MB use standard form upload (faster, no chunking)
+- Works without JavaScript (degrades gracefully)
+- Both upload methods result in identical final files
 
-## Testing
+## File Structure
 
-1. Test with small video (< 50MB) - should use standard upload
-2. Test with large video (> 100MB) - should use chunked upload
-3. Verify progress bar displays during upload
-4. Verify final video plays correctly
-5. Test canceling upload mid-way
-6. Test with slow network connection
+```
+digioz.Portal.Web/
+├── wwwroot/
+│   ├── js/
+│   │   ├── chunked-upload.js (Core chunking library)
+│   │   └── video-upload-helper.js (Video-specific wrapper)
+│   └── img/
+│       ├── uploads/ (Temporary chunk storage, auto-cleaned)
+│       └── Videos/
+│           ├── Full/ (Final video location)
+│           └── Thumb/ (Thumbnail location)
+├── Pages/
+│   ├── API/
+│   │   ├── ChunkedUpload.cshtml/.cs (Receive chunks)
+│   │   ├── ChunkedUploadAssemble.cshtml/.cs (Combine chunks)
+│   │   └── ChunkedUploadCleanup.cshtml/.cs (Cleanup)
+│   └── Videos/
+│       ├── Add.cshtml/.cs (✅ Complete)
+│       └── Edit.cshtml/.cs (✅ Complete)
+└── Areas/Admin/Pages/Video/
+    ├── VideoAdd.cshtml/.cs (✅ Complete)
+    └── VideoEdit.cshtml/.cs (✅ Complete)
+```
+
+## Testing Checklist
+
+- [ ] Test small video (< 50MB) - should use standard upload
+- [ ] Test large video (> 100MB) - should use chunked upload
+- [ ] Verify progress bar displays during upload
+- [ ] Verify final video plays correctly
+- [ ] Test on all four pages (Add/Edit, public/admin)
+- [ ] Test with slow network connection
+- [ ] Verify chunks are cleaned up after successful upload
+- [ ] Test thumbnail upload still works correctly
 
 ## Troubleshooting
 
-**Error: "Assembled video file not found"**
+### Error: "Assembled video file not found"
+**Solution**: 
 - Check that `/wwwroot/img/uploads` directory exists and is writable
 - Verify API endpoints are accessible at `/API/ChunkedUpload*`
+- Check browser console for JavaScript errors
 
-**Upload stalls or fails**
+### Upload stalls or fails
+**Solution**:
 - Check browser console for JavaScript errors
 - Verify Cloudflare settings allow uploads to `/API/` endpoints
 - Check server logs for errors during chunk assembly
+- Ensure Kestrel limits are properly configured in appsettings.json
 
-**Video plays but quality is poor**
-- This is unrelated to chunked upload
-- Check video encoding and resolution
+### Progress bar doesn't appear
+**Solution**:
+- Verify JavaScript files are loaded (check Network tab in browser DevTools)
+- Check for JavaScript errors in console
+- Verify file size is > 50MB (smaller files skip chunking)
+
+### Video quality is poor
+**Note**: This is unrelated to chunked upload. Check source video encoding and resolution.
 
 ## Security Considerations
 
-1. **File Type Validation**: Already implemented in page models
-2. **Size Limits**: Kestrel configured for 2GB max
-3. **Cleanup**: Incomplete uploads expire after 60 minutes
-4. **Authentication**: Pages require authentication (already implemented)
+1. **File Type Validation**: ✅ Implemented in all page models
+2. **Size Limits**: ✅ Kestrel configured for 2GB max
+3. **Cleanup**: ✅ Incomplete uploads auto-expire after 60 minutes
+4. **Authentication**: ✅ All pages require authentication
+5. **Path Traversal**: ✅ Protected by Guid-based upload IDs
+6. **Antiforgery**: ✅ API endpoints use [IgnoreAntiforgeryToken] (required for AJAX)
+
+## Performance Notes
+
+- **Sequential Upload**: Chunks uploaded one at a time (more reliable with Cloudflare)
+- **Memory Efficient**: Streams used for file operations (no full file loading)
+- **Auto-Cleanup**: Temporary chunks removed immediately after assembly
+- **Fallback**: Small files bypass chunking for better performance
 
 ## Future Enhancements
 
-1. Add retry logic for failed chunks
-2. Implement parallel chunk uploads (requires server-side changes)
-3. Add client-side video preview before upload
-4. Implement pause/resume functionality
-5. Add automatic cleanup task for expired uploads
+Potential improvements for future versions:
+
+1. **Retry Logic**: Add automatic retry for failed chunks
+2. **Parallel Uploads**: Upload multiple chunks simultaneously (requires server changes)
+3. **Pause/Resume**: Allow users to pause and resume uploads
+4. **Client-Side Preview**: Show video preview before upload
+5. **Background Cleanup Task**: Scheduled job to remove expired uploads
+6. **Upload Queue**: Allow multiple files to queue for upload
+7. **Drag-and-Drop**: Add drag-and-drop file upload interface
+8. **Progress Persistence**: Save progress to localStorage for resume after page reload
+
+## Support
+
+For issues or questions:
+1. Check browser console for JavaScript errors
+2. Check server logs for API endpoint errors
+3. Verify Cloudflare settings allow API requests
+4. Review this guide for troubleshooting steps
+
+---
+
+**Implementation Date**: 2025
+**Version**: 1.0
+**Status**: ✅ Complete and Ready for Testing
