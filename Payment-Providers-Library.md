@@ -1,14 +1,14 @@
 Overview of payment providers library:
 
-1. [text](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/00_START_HERE.md)
-2. [text](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/ARCHITECTURE.md)
-3. [text](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/BEST_PRACTICES.md)
-4. [text](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/DELIVERABLES.md)
-5. [text](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/DICTIONARY_CONFIGURATION.md)
-6. [text](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/FILE_MANIFEST.md)
-7. [text](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/IMPLEMENTATION_SUMMARY.md)
-8. [text](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/INTEGRATION_GUIDE.md)
-9. [text](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/QUICK_REFERENCE.md)
+1. [Start Here](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/00_START_HERE.md)
+2. [Architecture](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/ARCHITECTURE.md)
+3. [Best Practices](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/BEST_PRACTICES.md)
+4. [Deliverables](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/DELIVERABLES.md)
+5. [Dictionary Configuration](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/DICTIONARY_CONFIGURATION.md)
+6. [File Manifest](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/FILE_MANIFEST.md)
+7. [Implementation Summary](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/IMPLEMENTATION_SUMMARY.md)
+8. [Integration Guide](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/INTEGRATION_GUIDE.md)
+9. [Quick Reference](https://github.com/digioz/digioznetportal/blob/master/9.0/digioz.Portal.PaymentProviders/Documentation/QUICK_REFERENCE.md)
 
 # digioz.Portal.PaymentProviders
 
