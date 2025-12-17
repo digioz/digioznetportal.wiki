@@ -10,4 +10,4 @@ The **DigiOz .NET Portal** is an open-source web portal and Content Management S
 * **Responsive UI:** Utilizes modern CSS frameworks to ensure the portal is accessible across desktops, tablets, and mobile devices.
 * **Database Support:** Extensible with multiple database backends, including Microsoft SQL Server and MySQL.
 
-This project serves as an ideal starting point for developers looking for a clean, extensible [[ASP.NET MVC](https://github.com/digioz/digioznetportal)](https://github.com/digioz/digioznetportal) starter kit or for organizations requiring a simple yet powerful portal solution.
+This project serves as an ideal starting point for developers looking for a clean, extensible starter kit or for organizations requiring a simple yet powerful portal solution.
